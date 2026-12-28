@@ -531,5 +531,5 @@ $('connCheckBtn').addEventListener('click', async () => {
 });
 $('connRefreshBtn').addEventListener('click', () => { refreshConnection().then(() => { $('connMsg').textContent = 'Status refreshed.'; }); });
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 boot();
