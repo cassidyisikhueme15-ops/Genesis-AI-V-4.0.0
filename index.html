@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#070b12" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Genesis AI</title>
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="apple-touch-icon" href="/icon-256.png" />
+<link rel="icon" href="/icon-256.png" />
+<link rel="stylesheet" href="/app/styles.css" />
+</head>
+<body>
+
+<!-- Drawer -->
+<div id="drawer" class="drawer hidden" aria-label="Threads and navigation">
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer-panel">
+    <div class="drawer-head">
+      <img class="logo-sm" src="/icon-256.png" alt="" />
+      <strong>Genesis AI</strong>
+      <button id="drawerClose" class="iconbtn" type="button" aria-label="Close menu">✕</button>
+    </div>
+    <button id="newChatBtn2" class="primary drawer-new" type="button">＋ New chat</button>
+    <div class="drawer-label">Your chats</div>
+    <div id="threadList" class="thread-list"></div>
+    <div class="drawer-label">Explore</div>
+    <nav class="drawer-nav">
+      <button type="button" data-goto="voice">🎙 Live voice</button>
+      <button type="button" data-goto="projects">📁 Projects</button>
+      <button type="button" data-goto="pc">🖥 This PC</button>
+      <button type="button" data-goto="connection">🔗 Connection</button>
+    </nav>
+    <div class="drawer-foot">
+      <span id="drawerPcName">Not connected</span>
+      <button id="unpairBtn2" type="button" class="ghost">Unpair this phone</button>
+    </div>
+  </aside>
+</div>
+
+<header class="topbar">
+  <button id="menuBtn" class="iconbtn" type="button" aria-label="Open navigation">☰</button>
+  <img class="logo" src="/icon-256.png" alt="" />
+  <div class="titles"><strong>Genesis AI</strong><span id="connState">Not paired</span></div>
+  <button id="voiceQuickBtn" class="iconbtn voice-quick" type="button" aria-label="Live voice">🎙</button>
+</header>
+
+<main id="pairView" class="view">
+  <div class="card pair-card">
+    <div class="hero-orb" aria-hidden="true"></div>
+    <h1>Meet Genesis AI</h1>
+    <p class="lead">Your private AI that lives on your PC — chat, build, and control your computer from anywhere in your home.</p>
+    <div class="features">
+      <div><span>💬</span><div><strong>Chat with your PC’s AI</strong><small>Full conversations, memory and file actions.</small></div></div>
+      <div><span>🎙</span><div><strong>Live voice</strong><small>Talk naturally and hear answers spoken back.</small></div></div>
+      <div><span>🖥</span><div><strong>Control your computer</strong><small>Volume, screen, clipboard, power and more.</small></div></div>
+    </div>
+    <h3>Connect this phone</h3>
+    <p>On your PC open <strong>Genesis AI → Settings → Connection</strong>, scan the QR code with your camera (or open its address here), then pair below.</p>
+    <label>Pairing code<input id="pairCode" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="6" /></label>
+    <label>Username<input id="pairUser" autocomplete="username" placeholder="Your Genesis username" /></label>
+    <label>Password<input id="pairPass" type="password" autocomplete="current-password" placeholder="Your Genesis password" /></label>
+    <label>Phone name<input id="pairName" placeholder="My phone" /></label>
+    <p id="pairError" class="err" role="alert"></p>
+    <button id="pairBtn" class="primary" type="button">Pair phone</button>
+    <p class="hint">iPhone: Share → “Add to Home Screen” installs Genesis like a normal app.</p>
+  </div>
+</main>
+
+<main id="appView" class="view hidden">
+  <!-- CHAT -->
+  <section id="tab-chat" class="tabpane">
+    <div class="chathead">
+      <button id="threadsBtn" type="button">☰ Chats</button>
+      <select id="chatSelect" aria-label="Thread"></select>
+      <button id="newChatBtn" type="button">＋</button>
+    </div>
+    <div id="messages" class="messages"></div>
+    <div id="confirmBar" class="confirmbar hidden"></div>
+    <form id="sendForm" class="composer">
+      <button id="dictateBtn" class="composer-mic" type="button" aria-label="Dictate message">🎙</button>
+      <input id="msgInput" placeholder="Message Genesis…" autocomplete="off" />
+      <button class="primary" type="submit">Send</button>
+    </form>
+  </section>
+
+  <!-- VOICE -->
+  <section id="tab-voice" class="tabpane hidden">
+    <div class="voice-wrap">
+      <div class="voice-orb-big" id="voiceOrb" aria-hidden="true"></div>
+      <h2 id="voicePhase">Tap the orb and talk</h2>
+      <p id="voiceHint" class="hint">Genesis listens, answers out loud, and keeps the conversation going hands-free.</p>
+      <div class="voice-controls">
+        <button id="voiceTalkBtn" class="primary" type="button">Start talking</button>
+        <button id="voiceInterruptBtn" type="button" disabled>Interrupt</button>
+      </div>
+      <div id="voiceTranscript" class="voice-transcript"></div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="tab-projects" class="tabpane hidden">
+    <div id="projectList" class="list"></div>
+    <div id="projectFiles" class="hidden">
+      <div class="chathead">
+        <button id="projBackBtn" type="button">← Projects</button>
+        <strong id="projTitle" class="proj-title">Project</strong>
+      </div>
+      <div id="fileList" class="list"></div>
+    </div>
+    <div id="fileViewer" class="hidden">
+      <div class="chathead">
+        <button id="fileBackBtn" type="button">← Files</button>
+        <strong id="fileTitle" class="proj-title">File</strong>
+        <button id="fileCopyBtn" type="button">Copy</button>
+      </div>
+      <pre id="fileContent" class="file-content"></pre>
+    </div>
+  </section>
+
+  <!-- THIS PC -->
+  <section id="tab-pc" class="tabpane hidden">
+    <div class="card">
+      <h2 id="pcNameTitle">This PC</h2>
+      <p id="pcSub" class="hint"></p>
+      <div id="pcStats" class="stats">Loading…</div>
+      <h3>Controls</h3>
+      <div class="grid">
+        <button type="button" data-pc="volume_up">🔊 Volume +</button>
+        <button type="button" data-pc="volume_down">🔉 Volume −</button>
+        <button type="button" data-pc="volume_mute">🔇 Mute</button>
+        <button type="button" data-pc="wifi_disconnect">📶 Wi-Fi off</button>
+        <button type="button" data-pc="wifi_connect">📶 Wi-Fi on</button>
+        <button type="button" data-pc="lock">🔒 Lock PC</button>
+        <button type="button" data-pc="sleep">🌙 Sleep</button>
+        <button type="button" data-pc="shutdown" class="danger">⏻ Shut down</button>
+        <button type="button" data-pc="restart" class="danger">↻ Restart</button>
+        <button type="button" id="screenshotBtn">📸 Screenshot</button>
+      </div>
+      <img id="screenshotImg" class="screenimg hidden" alt="PC screenshot" />
+      <h3>Clipboard sync</h3>
+      <label>Clipboard<textarea id="clipText" rows="3" placeholder="Text copied from the PC appears here — or type and send it to the PC"></textarea></label>
+      <div class="grid">
+        <button type="button" id="clipFromPc">Copy from PC</button>
+        <button type="button" id="clipToPc">Send to PC</button>
+      </div>
+      <h3>Screen mirroring</h3>
+      <div class="grid">
+        <button type="button" id="watchPcBtn">Watch PC screen</button>
+        <button type="button" id="mirrorBtn">Mirror this phone screen</button>
+      </div>
+      <img id="pcScreen" class="screenimg hidden" alt="Your PC screen" />
+      <p id="mirrorState" class="hint"></p>
+      <h3>Run command (admin)</h3>
+      <label>Command<input id="cmdInput" placeholder="e.g. echo hello" /></label>
+      <button id="cmdBtn" type="button" class="wide">Run command</button>
+      <p id="pcMsg" class="hint"></p>
+    </div>
+  </section>
+
+  <!-- CONNECTION -->
+  <section id="tab-connection" class="tabpane hidden">
+    <div class="card">
+      <div class="hero-orb small" aria-hidden="true"></div>
+      <h2 id="connPcName">Your PC</h2>
+      <p id="connStatus" class="hint">Checking connection…</p>
+      <div class="stats">
+        <div><b id="connDeviceName">—</b><span>This phone</span></div>
+        <div><b id="connVersion">—</b><span>Genesis version</span></div>
+        <div><b id="connUser">—</b><span>Signed in as</span></div>
+        <div><b id="connSince">—</b><span>Paired</span></div>
+      </div>
+      <h3>Phone ↔ computer</h3>
+      <p class="hint">This phone is linked to the computer above over your home Wi-Fi. Chat, voice, projects, clipboard and screen mirroring all run through that link. If you replace the phone, pair the new one from <strong>Settings → Connection</strong> on the PC (QR code) and unpair the old one there.</p>
+      <div class="grid">
+        <button type="button" id="connCheckBtn">Check link</button>
+        <button type="button" id="connRefreshBtn">Refresh status</button>
+      </div>
+      <p id="connMsg" class="hint"></p>
+      <button id="unpairBtn" type="button" class="danger wide">Unpair this phone</button>
+    </div>
+  </section>
+
+  <!-- Bottom navigation -->
+  <nav class="tabbar" aria-label="Genesis sections">
+    <button type="button" data-tab="chat" class="active"><span>💬</span>Chat</button>
+    <button type="button" data-tab="voice"><span>🎙</span>Voice</button>
+    <button type="button" data-tab="projects"><span>📁</span>Projects</button>
+    <button type="button" data-tab="pc"><span>🖥</span>This PC</button>
+    <button type="button" data-tab="connection"><span>🔗</span>Link</button>
+  </nav>
+</main>
+<script src="/app/app.js"></script>
+</body>
+</html>
